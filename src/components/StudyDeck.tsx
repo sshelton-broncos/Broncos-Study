@@ -10,8 +10,11 @@ interface StudyDeckProps {
   onStartQuizFromFiltered: (termIds: string[]) => void;
 }
 
-type DeckModuleFilter = 'all' | ModuleId;
+type DeckModuleFilter = 'all' | 'prewar' | 'civilwar' | ModuleId;
 type DeckStatusFilter = 'all' | 'mastered' | 'learning' | 'flagged';
+
+const PREWAR_MODULES = new Set<ModuleId>(['5.2', '5.3', '5.4', '5.5', '5.6', '5.7']);
+const CIVILWAR_MODULES = new Set<ModuleId>(['5.8', '5.9', '5.10', '5.11']);
 
 export function StudyDeck({
   progressByTerm,
@@ -27,7 +30,16 @@ export function StudyDeck({
   const filteredTerms = useMemo(() => {
     const q = query.trim().toLowerCase();
     return CIVIL_WAR_TERMS.filter((item) => {
-      if (moduleFilter !== 'all' && item.module !== moduleFilter) return false;
+      if (moduleFilter === 'prewar' && !PREWAR_MODULES.has(item.module)) return false;
+      if (moduleFilter === 'civilwar' && !CIVILWAR_MODULES.has(item.module)) return false;
+      if (
+        moduleFilter !== 'all' &&
+        moduleFilter !== 'prewar' &&
+        moduleFilter !== 'civilwar' &&
+        item.module !== moduleFilter
+      ) {
+        return false;
+      }
       const prog = progressByTerm[item.id];
       if (statusFilter === 'mastered' && !prog?.mastered) return false;
       if (statusFilter === 'learning' && prog?.mastered) return false;
@@ -53,10 +65,10 @@ export function StudyDeck({
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl sm:text-3xl font-semibold text-white mb-1.5">
-            Civil War Study Deck
+            History Study Deck
           </h1>
           <p className="text-sm text-slate-400">
-            Browse all {CIVIL_WAR_TERMS.length} terms and definitions from Modules 5.8–5.11.
+            Browse all {CIVIL_WAR_TERMS.length} terms and definitions from Modules 5.2–5.11.
           </p>
         </div>
 
@@ -99,32 +111,59 @@ export function StudyDeck({
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-[#101629] rounded-xl border border-slate-800">
-            <button
-              type="button"
-              onClick={() => setModuleFilter('all')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
-                moduleFilter === 'all'
-                  ? 'bg-[#253057] text-white'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              All Modules
-            </button>
-            {MODULES.map((m) => (
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1 p-1 bg-[#101629] rounded-xl border border-slate-800">
               <button
-                key={m.id}
                 type="button"
-                onClick={() => setModuleFilter(m.id)}
+                onClick={() => setModuleFilter('all')}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
-                  moduleFilter === m.id
+                  moduleFilter === 'all'
                     ? 'bg-[#253057] text-white'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
-                {m.shortLabel}
+                All Modules
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={() => setModuleFilter('prewar')}
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                  moduleFilter === 'prewar'
+                    ? 'bg-[#253057] text-white'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                5.2–5.7 Pre-War
+              </button>
+              <button
+                type="button"
+                onClick={() => setModuleFilter('civilwar')}
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                  moduleFilter === 'civilwar'
+                    ? 'bg-[#253057] text-white'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                5.8–5.11 War & Recon.
+              </button>
+            </div>
+
+            <select
+              aria-label="Filter by specific module"
+              value={MODULES.some((m) => m.id === moduleFilter) ? moduleFilter : 'none'}
+              onChange={(e) => {
+                const val = e.target.value;
+                setModuleFilter(val === 'none' ? 'all' : (val as ModuleId));
+              }}
+              className="bg-[#101629] border border-slate-800 hover:border-slate-700 text-xs font-medium text-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+            >
+              <option value="none">Module: Pick Individual...</option>
+              {MODULES.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.shortLabel}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="flex flex-wrap items-center gap-1 p-1 bg-[#101629] rounded-xl border border-slate-800 self-start lg:self-auto">

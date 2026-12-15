@@ -68,7 +68,7 @@ export function ProgressView({
             Study Progress & Readiness
           </h1>
           <p className="text-sm text-slate-400">
-            Track mastery across all {CIVIL_WAR_TERMS.length} Civil War & Reconstruction terms.
+            Track mastery across all {CIVIL_WAR_TERMS.length} terms from Manifest Destiny through Reconstruction.
           </p>
         </div>
 
@@ -143,7 +143,7 @@ export function ProgressView({
       {/* Module Mastery Breakdown */}
       <div className="bg-[#161E35] border border-slate-700/70 rounded-2xl p-6">
         <h2 className="text-lg font-semibold text-white mb-5">Mastery by Module</h2>
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
           {MODULES.map((mod) => {
             const modTerms = CIVIL_WAR_TERMS.filter((t) => t.module === mod.id);
             const modMastered = modTerms.filter((t) => progressByTerm[t.id]?.mastered).length;

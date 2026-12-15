@@ -22,10 +22,12 @@ interface LearnFlashcardsProps {
   onOpenQuizWithIds?: (termIds: string[]) => void;
 }
 
-type ScopeFilter = 'all' | ModuleId | 'flagged' | 'unmastered';
+type ScopeFilter = 'all' | 'prewar' | 'civilwar' | ModuleId | 'flagged' | 'unmastered';
 type LearnSubMode = 'choice' | 'flip';
 
 const ROUND_SIZE = 10;
+const PREWAR_MODULES = new Set<ModuleId>(['5.2', '5.3', '5.4', '5.5', '5.6', '5.7']);
+const CIVILWAR_MODULES = new Set<ModuleId>(['5.8', '5.9', '5.10', '5.11']);
 
 export function LearnFlashcards({
   progressByTerm,
@@ -41,6 +43,12 @@ export function LearnFlashcards({
   // Pool of terms matching the active filter
   const filteredPool = useMemo(() => {
     if (scope === 'all') return CIVIL_WAR_TERMS;
+    if (scope === 'prewar') {
+      return CIVIL_WAR_TERMS.filter((t) => PREWAR_MODULES.has(t.module));
+    }
+    if (scope === 'civilwar') {
+      return CIVIL_WAR_TERMS.filter((t) => CIVILWAR_MODULES.has(t.module));
+    }
     if (scope === 'flagged') {
       return CIVIL_WAR_TERMS.filter((t) => progressByTerm[t.id]?.flagged);
     }
@@ -262,12 +270,12 @@ export function LearnFlashcards({
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 md:py-8">
-      {/* Workspace Controls: Scope filter + Sub-mode switch */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+      {/* Workspace Controls: Scope filter + Module dropdown + Sub-mode switch */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6">
         <div
           className="flex flex-wrap items-center gap-1.5 p-1 bg-[#131A33] border border-slate-800 rounded-xl"
           role="tablist"
-          aria-label="Filter study module"
+          aria-label="Filter study scope"
         >
           <button
             type="button"
@@ -280,20 +288,28 @@ export function LearnFlashcards({
           >
             All ({CIVIL_WAR_TERMS.length})
           </button>
-          {MODULES.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => setScope(m.id)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
-                scope === m.id
-                  ? 'bg-[#253057] text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-100'
-              }`}
-            >
-              {m.shortLabel}
-            </button>
-          ))}
+          <button
+            type="button"
+            onClick={() => setScope('prewar')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+              scope === 'prewar'
+                ? 'bg-[#253057] text-white shadow-sm'
+                : 'text-slate-400 hover:text-slate-100'
+            }`}
+          >
+            5.2–5.7 Pre-War
+          </button>
+          <button
+            type="button"
+            onClick={() => setScope('civilwar')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+              scope === 'civilwar'
+                ? 'bg-[#253057] text-white shadow-sm'
+                : 'text-slate-400 hover:text-slate-100'
+            }`}
+          >
+            5.8–5.11 War & Recon.
+          </button>
           <button
             type="button"
             onClick={() => setScope('unmastered')}
@@ -318,7 +334,24 @@ export function LearnFlashcards({
           </button>
         </div>
 
-        <div className="flex items-center gap-2 self-start lg:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+          <select
+            aria-label="Select specific module"
+            value={MODULES.some((m) => m.id === scope) ? scope : 'none'}
+            onChange={(e) => {
+              const val = e.target.value;
+              setScope(val === 'none' ? 'all' : (val as ModuleId));
+            }}
+            className="bg-[#131A33] border border-slate-800 hover:border-slate-700 text-xs font-medium text-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+          >
+            <option value="none">Module: Pick Individual...</option>
+            {MODULES.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.shortLabel}
+              </option>
+            ))}
+          </select>
+
           <div className="flex items-center p-1 bg-[#131A33] border border-slate-800 rounded-xl">
             <button
               type="button"

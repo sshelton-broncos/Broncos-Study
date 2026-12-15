@@ -38,8 +38,18 @@ interface PracticeQuizProps {
   onReturnToLearn: () => void;
 }
 
-type QuizScope = 'all' | ModuleId | 'flagged' | 'unmastered' | 'custom';
+type QuizScope =
+  | 'all'
+  | 'prewar'
+  | 'civilwar'
+  | ModuleId
+  | 'flagged'
+  | 'unmastered'
+  | 'custom';
 type QuizStage = 'setup' | 'active' | 'results';
+
+const PREWAR_MODULES = new Set<ModuleId>(['5.2', '5.3', '5.4', '5.5', '5.6', '5.7']);
+const CIVILWAR_MODULES = new Set<ModuleId>(['5.8', '5.9', '5.10', '5.11']);
 
 export function PracticeQuiz({
   progressByTerm,
@@ -79,13 +89,19 @@ export function PracticeQuiz({
     if (scope === 'custom' && customIds.length > 0) {
       return CIVIL_WAR_TERMS.filter((t) => customIds.includes(t.id));
     }
+    if (scope === 'prewar') {
+      return CIVIL_WAR_TERMS.filter((t) => PREWAR_MODULES.has(t.module));
+    }
+    if (scope === 'civilwar') {
+      return CIVIL_WAR_TERMS.filter((t) => CIVILWAR_MODULES.has(t.module));
+    }
     if (scope === 'flagged') {
       return CIVIL_WAR_TERMS.filter((t) => progressByTerm[t.id]?.flagged);
     }
     if (scope === 'unmastered') {
       return CIVIL_WAR_TERMS.filter((t) => !progressByTerm[t.id]?.mastered);
     }
-    if (scope === '5.8' || scope === '5.9' || scope === '5.10' || scope === '5.11') {
+    if (MODULES.some((m) => m.id === scope)) {
       return CIVIL_WAR_TERMS.filter((t) => t.module === scope);
     }
     return CIVIL_WAR_TERMS;
@@ -93,9 +109,11 @@ export function PracticeQuiz({
 
   const scopeLabel = useMemo(() => {
     if (scope === 'custom') return `Selected Terms (${availablePool.length})`;
+    if (scope === 'prewar') return 'Modules 5.2–5.7 (Pre-War)';
+    if (scope === 'civilwar') return 'Modules 5.8–5.11 (War & Recon.)';
     if (scope === 'flagged') return 'Flagged Terms';
     if (scope === 'unmastered') return 'Unmastered Terms';
-    if (scope === 'all') return 'All Civil War Modules';
+    if (scope === 'all') return 'All Modules (5.2–5.11)';
     return MODULES.find((m) => m.id === scope)?.shortLabel ?? scope;
   }, [scope, availablePool.length]);
 
@@ -311,7 +329,7 @@ export function PracticeQuiz({
             Configure Practice Quiz
           </h1>
           <p className="text-sm text-slate-400">
-            Test your recall across Civil War battles, legislation, key figures, and Reconstruction policies.
+            Test your recall across Manifest Destiny, sectional crisis, Civil War battles, and Reconstruction.
           </p>
         </div>
 
@@ -331,9 +349,39 @@ export function PracticeQuiz({
                     : 'bg-[#1B2440] border-slate-700/80 text-slate-300 hover:border-slate-500'
                 }`}
               >
-                <div className="text-sm font-semibold">All Modules</div>
+                <div className="text-sm font-semibold">All Modules (5.2–5.11)</div>
                 <div className="text-xs text-slate-400 font-mono tabular-nums">
                   {CIVIL_WAR_TERMS.length} terms
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setScope('prewar')}
+                className={`p-3.5 rounded-xl border text-left transition-colors ${
+                  scope === 'prewar'
+                    ? 'bg-indigo-600/20 border-indigo-400 text-white'
+                    : 'bg-[#1B2440] border-slate-700/80 text-slate-300 hover:border-slate-500'
+                }`}
+              >
+                <div className="text-sm font-semibold">5.2–5.7 Pre-War Era</div>
+                <div className="text-xs text-slate-400 font-mono tabular-nums">
+                  {CIVIL_WAR_TERMS.filter((t) => PREWAR_MODULES.has(t.module)).length} terms
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setScope('civilwar')}
+                className={`p-3.5 rounded-xl border text-left transition-colors ${
+                  scope === 'civilwar'
+                    ? 'bg-indigo-600/20 border-indigo-400 text-white'
+                    : 'bg-[#1B2440] border-slate-700/80 text-slate-300 hover:border-slate-500'
+                }`}
+              >
+                <div className="text-sm font-semibold">5.8–5.11 War & Recon.</div>
+                <div className="text-xs text-slate-400 font-mono tabular-nums">
+                  {CIVIL_WAR_TERMS.filter((t) => CIVILWAR_MODULES.has(t.module)).length} terms
                 </div>
               </button>
 
